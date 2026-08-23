@@ -1,7 +1,8 @@
 import { Database } from "../database/Database";
 import { User } from "../models/User";
+import { IUserRepository } from "./IUserRepository";
 
-export class PostgresUserRepository {
+export class PostgresUserRepository implements IUserRepository{
 
     constructor(
         private readonly database: Database

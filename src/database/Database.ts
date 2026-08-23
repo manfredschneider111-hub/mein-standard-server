@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { Pool } from "pg";
 
 export class Database {
@@ -7,11 +8,11 @@ export class Database {
     constructor() {
 
         this.pool = new Pool({
-            host: "localhost",
-            port: 5432,
-            user: "postgres",
-            password: "postgres",
-            database: "meinserver"
+            host: process.env.DB_HOST,
+            port: Number(process.env.DB_PORT),
+            user: process.env.DB_USER,
+            password: process.env.DB_PASSWORD,
+            database: process.env.DB_NAME
         });
     }
 }

@@ -1,19 +1,22 @@
 import { User } from "../models/User";
-import { PostgresUserRepository } from "../repositories/PostgresUserRepository";
+import { IUserRepository }
+    from "../repositories/IUserRepository";
 
 export class UserService {
 
     constructor(
-        private readonly userRepository: PostgresUserRepository
+        private readonly userRepository: IUserRepository
     ) {}
 
     public async getUsers(): Promise<User[]> {
+
         return this.userRepository.findAll();
     }
 
     public async getUserById(
         id: number
     ): Promise<User | undefined> {
+
         return this.userRepository.findById(id);
     }
 
@@ -21,7 +24,11 @@ export class UserService {
         name: string,
         email: string
     ): Promise<User> {
-        return this.userRepository.create(name, email);
+
+        return this.userRepository.create(
+            name,
+            email
+        );
     }
 
     public async updateUser(
@@ -29,12 +36,18 @@ export class UserService {
         name: string,
         email: string
     ): Promise<User | undefined> {
-        return this.userRepository.update(id, name, email);
+
+        return this.userRepository.update(
+            id,
+            name,
+            email
+        );
     }
 
     public async deleteUser(
         id: number
     ): Promise<boolean> {
+
         return this.userRepository.delete(id);
     }
 }

@@ -1,9 +1,10 @@
-import express, { Application } from "express";
+import express, { Express } from "express";
 import { Container } from "./config/Container";
+import { ErrorMiddleware } from "./middleware/ErrorMiddleware";
 
 export class App {
 
-    public readonly app: Application;
+    public readonly app: Express;
 
     private readonly container: Container;
 
@@ -13,22 +14,26 @@ export class App {
 
         this.container = new Container();
 
-        this.configureMiddleware();
-        this.configureRoutes();
+        this.initializeMiddleware();
+        this.initializeRoutes();
+        this.initializeErrorHandling();
     }
 
-    private configureMiddleware(): void {
+    private initializeMiddleware(): void {
 
-        this.app.use(
-            express.json()
-        );
+        this.app.use(express.json());
     }
 
-    private configureRoutes(): void {
+    private initializeRoutes(): void {
 
         this.app.use(
             "/users",
             this.container.userRoutes.router
         );
+    }
+
+    private initializeErrorHandling(): void {
+
+        this.app.use(ErrorMiddleware.handle);
     }
 }
