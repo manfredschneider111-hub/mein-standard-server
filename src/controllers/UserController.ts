@@ -7,36 +7,47 @@ export class UserController {
         private readonly userService: UserService
     ) {}
 
-    public getUsers(
-        req: Request,
-        res: Response
-    ): void {
+public async getUsers(
+    req: Request,
+    res: Response
+): Promise<void> {
 
-        const users = this.userService.getUsers();
+    console.log("UserController: getUsers() wurde aufgerufen");
 
-        res.json(users);
+    const users =
+        await this.userService.getUsers();
+
+    console.log("UserController: Benutzer:", users);
+
+    res.json(users);
+}
+ public async getUserById(
+    req: Request,
+    res: Response
+): Promise<void> {
+
+    console.log(
+        "UserController: getUserById() wurde aufgerufen"
+    );
+
+    console.log("Parameter:", req.params);
+
+    const id = Number(req.params.id);
+
+    const user =
+        await this.userService.getUserById(id);
+
+    if (!user) {
+
+        res.status(404).json({
+            message: "Benutzer nicht gefunden"
+        });
+
+        return;
     }
 
-    public getUserById(
-        req: Request,
-        res: Response
-    ): void {
-
-        const id = Number(req.params.id);
-
-        const user =
-            this.userService.getUserById(id);
-
-        if (!user) {
-            res.status(404).json({
-                message: "Benutzer nicht gefunden"
-            });
-
-            return;
-        }
-
-        res.json(user);
-    }
+    res.json(user);
+}
 
     public createUser(
         req: Request,

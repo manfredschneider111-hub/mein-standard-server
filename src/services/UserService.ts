@@ -1,57 +1,40 @@
 import { User } from "../models/User";
-import { UserRepository } from "../repositories/UserRepository";
+import { PostgresUserRepository } from "../repositories/PostgresUserRepository";
 
 export class UserService {
 
     constructor(
-        private readonly userRepository: UserRepository
+        private readonly userRepository: PostgresUserRepository
     ) {}
 
-    public getUsers(): User[] {
-
+    public async getUsers(): Promise<User[]> {
         return this.userRepository.findAll();
     }
 
-    public getUserById(
+    public async getUserById(
         id: number
-    ): User | undefined {
-
+    ): Promise<User | undefined> {
         return this.userRepository.findById(id);
     }
 
-    public createUser(
+    public async createUser(
         name: string,
         email: string
-    ): User {
-
-        const newUser: User = {
-            id: this.userRepository.getNextId(),
-            name,
-            email
-        };
-
-        return this.userRepository.create(
-            newUser
-        );
+    ): Promise<User> {
+        return this.userRepository.create(name, email);
     }
 
-    public updateUser(
+    public async updateUser(
         id: number,
         name: string,
         email: string
-    ): User | undefined {
-
-        return this.userRepository.update(
-            id,
-            name,
-            email
-        );
+    ): Promise<User | undefined> {
+        return this.userRepository.update(id, name, email);
     }
 
-    public deleteUser(
+    public async deleteUser(
         id: number
-    ): boolean {
-
+    ): Promise<boolean> {
         return this.userRepository.delete(id);
     }
 }

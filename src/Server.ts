@@ -12,6 +12,7 @@ export class Server {
     public start(): void {
         this.app.app.listen(this.port, () => {
             console.log(`Server läuft auf Port ${this.port}`);
+            console.log('Ausgabe');
         });
     }
 }
