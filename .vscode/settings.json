@@ -1,0 +1,28 @@
+{
+  // Prettier als Standard-Formatierer für alle Dateien
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  
+  // Automatisch beim Speichern formatieren
+  "editor.formatOnSave": true,
+  
+  // Spezielle Einstellungen für TypeScript
+  "[typescript]": {
+    "editor.defaultFormatter": "hb432.prettier-eslint-typescript"
+  },
+  
+  // Spezielle Einstellungen für TypeScript React (falls du das nutzt)
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  
+  // Wenn du auch JavaScript formatieren willst
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  
+  // Prettier-Einstellungen (optional - passe sie nach deinem Geschmack an)
+  "prettier.singleQuote": true,
+  "prettier.semi": true,
+  "prettier.tabWidth": 2,
+  "prettier.printWidth": 100
+}
