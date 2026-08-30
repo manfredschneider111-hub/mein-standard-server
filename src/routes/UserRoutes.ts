@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { UserController } from "../controllers/UserController";
+
+import { UserController }
+    from "../controllers/UserController";
+
+import { asyncHandler }
+    from "../middleware/AsyncHandler";
 
 export class UserRoutes {
 
@@ -15,44 +20,58 @@ export class UserRoutes {
 
     private initializeRoutes(): void {
 
-    // GET /users
-    this.router.get(
-        "/",
-        this.userController.getUsers.bind(
-            this.userController
-        )
-    );
+        console.log(
+            "UserRoutes: Routen werden initialisiert"
+        );
 
-    // GET /users/:id
-    this.router.get(
-        "/:id",
-        this.userController.getUserById.bind(
-            this.userController
-        )
-    );
+        // GET /users
+        this.router.get(
+            "/",
+            asyncHandler(
+                this.userController.getUsers.bind(
+                    this.userController
+                )
+            )
+        );
 
-    // POST /users
-    this.router.post(
-        "/",
-        this.userController.createUser.bind(
-            this.userController
-        )
-    );
+        // GET /users/:id
+        this.router.get(
+            "/:id",
+            asyncHandler(
+                this.userController.getUserById.bind(
+                    this.userController
+                )
+            )
+        );
 
-    // PUT /users/:id
-    this.router.put(
-        "/:id",
-        this.userController.updateUser.bind(
-            this.userController
-        )
-    );
+        // POST /users
+        this.router.post(
+            "/",
+            asyncHandler(
+                this.userController.createUser.bind(
+                    this.userController
+                )
+            )
+        );
 
-    // DELETE /users/:id
-    this.router.delete(
-        "/:id",
-        this.userController.deleteUser.bind(
-            this.userController
-        )
-    );
-}
+        // PUT /users/:id
+        this.router.put(
+            "/:id",
+            asyncHandler(
+                this.userController.updateUser.bind(
+                    this.userController
+                )
+            )
+        );
+
+        // DELETE /users/:id
+        this.router.delete(
+            "/:id",
+            asyncHandler(
+                this.userController.deleteUser.bind(
+                    this.userController
+                )
+            )
+        );
+    }
 }

@@ -7,18 +7,17 @@ import { UserController }
     from "../controllers/UserController";
 import { UserRoutes }
     from "../routes/UserRoutes";
+    import { UserValidator }
+    from "../validators/UserValidator";
 
 export class Container {
 
     public readonly database: Database;
 
-    public readonly userRepository:
-        PostgresUserRepository;
-
+    public readonly userRepository: PostgresUserRepository;
+    public readonly userValidator: UserValidator;
     public readonly userService: UserService;
-
     public readonly userController: UserController;
-
     public readonly userRoutes: UserRoutes;
 
     constructor() {
@@ -36,11 +35,11 @@ export class Container {
                 this.userRepository
             );
 
-        this.userController =
-            new UserController(
-                this.userService
-            );
-
+ this.userController =
+    new UserController(
+        this.userService,
+        this.userValidator=new UserValidator()
+    );
         this.userRoutes =
             new UserRoutes(
                 this.userController

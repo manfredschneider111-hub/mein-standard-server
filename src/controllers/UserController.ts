@@ -1,35 +1,20 @@
-import {
-    Request,
-    Response,
-    NextFunction
-} from "express";
+import {Request, Response, NextFunction} from "express";
+import { UserValidator } from "../validators/UserValidator";
 
 import { UserService } from "../services/UserService";
 
 export class UserController {
 
-    constructor(
-        private readonly userService: UserService
-    ) {}
-
-    // GET /users
+   constructor(
+    private readonly userService: UserService,
+    private readonly userValidator: UserValidator
+) {}
     public async getUsers(
         req: Request,
-        res: Response,
-        next: NextFunction
+        res: Response
     ): Promise<void> {
-
-        try {
-
-            const users =
-                await this.userService.getUsers();
-
-            res.json(users);
-
-        } catch (error) {
-
-            next(error);
-        }
+        const users = await this.userService.getUsers();
+        res.json(users);
     }
 
     // GET /users/:id
@@ -38,112 +23,95 @@ export class UserController {
         res: Response,
         next: NextFunction
     ): Promise<void> {
-
-        try {
-
             const id = Number(req.params.id);
-
             const user =
                 await this.userService.getUserById(id);
-
             if (!user) {
-
                 res.status(404).json({
                     message: "Benutzer nicht gefunden"
                 });
-
                 return;
             }
-
             res.json(user);
-
-        } catch (error) {
-
-            next(error);
-        }
     }
 
     // POST /users
     public async createUser(
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<void> {
+    req: Request,
+    res: Response
+): Promise<void> {
 
-        try {
+    const { name, email } = req.body;
 
-            const { name, email } = req.body;
+    const errors =
+        this.userValidator.validateCreate(
+            name,
+            email
+        );
 
-            if (!name || !email) {
+    if (errors.length > 0) {
 
-                res.status(400).json({
-                    message:
-                        "Name und E-Mail sind erforderlich"
-                });
+        res.status(400).json({
+            message: "Ungültige Eingabe",
+            errors
+        });
 
-                return;
-            }
-
-            const user =
-                await this.userService.createUser(
-                    name,
-                    email
-                );
-
-            res.status(201).json(user);
-
-        } catch (error) {
-
-            next(error);
-        }
+        return;
     }
+
+    const user =
+        await this.userService.createUser(
+            name,
+            email
+        );
+
+    res.status(201).json(user);
+}
 
     // PUT /users/:id
     public async updateUser(
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<void> {
+    req: Request,
+    res: Response
+): Promise<void> {
 
-        try {
+    const id = Number(req.params.id);
 
-            const id = Number(req.params.id);
+    const { name, email } = req.body;
 
-            const { name, email } = req.body;
+    const errors =
+        this.userValidator.validateUpdate(
+            name,
+            email
+        );
 
-            if (!name || !email) {
+    if (errors.length > 0) {
 
-                res.status(400).json({
-                    message:
-                        "Name und E-Mail sind erforderlich"
-                });
+        res.status(400).json({
+            message: "Ungültige Eingabe",
+            errors
+        });
 
-                return;
-            }
-
-            const user =
-                await this.userService.updateUser(
-                    id,
-                    name,
-                    email
-                );
-
-            if (!user) {
-
-                res.status(404).json({
-                    message: "Benutzer nicht gefunden"
-                });
-
-                return;
-            }
-
-            res.json(user);
-
-        } catch (error) {
-
-            next(error);
-        }
+        return;
     }
+
+    const user =
+        await this.userService.updateUser(
+            id,
+            name,
+            email
+        );
+
+    if (!user) {
+
+        res.status(404).json({
+            message: "Benutzer nicht gefunden"
+        });
+
+        return;
+    }
+
+    res.json(user);
+}
 
     // DELETE /users/:id
     public async deleteUser(
@@ -151,28 +119,15 @@ export class UserController {
         res: Response,
         next: NextFunction
     ): Promise<void> {
-
-        try {
-
             const id = Number(req.params.id);
-
             const deleted =
                 await this.userService.deleteUser(id);
-
             if (!deleted) {
-
                 res.status(404).json({
                     message: "Benutzer nicht gefunden"
                 });
-
                 return;
             }
-
             res.status(204).send();
-
-        } catch (error) {
-
-            next(error);
-        }
     }
 }
