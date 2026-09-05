@@ -39,10 +39,10 @@ export class PostgresUserRepository implements IUserRepository {
     try {
       const result = await this.database.pool.query(
         `
-                INSERT INTO users (name, email)
-                VALUES ($1, $2)
-                RETURNING id, name, email
-                `,
+        INSERT INTO users (name, email)
+        VALUES ($1, $2)
+        RETURNING id, name, email
+        `,
         [name, email]
       );
 
@@ -64,22 +64,33 @@ export class PostgresUserRepository implements IUserRepository {
     name: string,
     email: string
   ): Promise<User | null> {
-    const result = await this.database.pool.query(
-      `
+    try {
+      const result = await this.database.pool.query(
+        `
         UPDATE users
         SET name = $1,
             email = $2
         WHERE id = $3
         RETURNING id, name, email
         `,
-      [name, email, id]
-    );
+        [name, email, id]
+      );
 
-    if (result.rows.length === 0) {
-      return null;
+      if (result.rows.length === 0) {
+        return null;
+      }
+
+      return result.rows[0];
+    } catch (error: unknown) {
+      if (error instanceof Error && "code" in error && error.code === "23505") {
+        throw new ConflictError(
+          "E-Mail-Adresse existiert bereits",
+          "EMAIL_ALREADY_EXISTS"
+        );
+      }
+
+      throw error;
     }
-
-    return result.rows[0];
   }
 
   public async delete(id: number): Promise<boolean> {

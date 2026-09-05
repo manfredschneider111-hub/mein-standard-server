@@ -1,0 +1,45 @@
+import "dotenv/config";
+
+class Config {
+  public readonly databaseHost: string;
+  public readonly databasePort: number;
+  public readonly databaseName: string;
+  public readonly databaseUser: string;
+  public readonly databasePassword: string;
+
+  constructor() {
+    this.databaseHost = this.getString("DB_HOST");
+
+    this.databasePort = this.getNumber("DB_PORT");
+
+    this.databaseName = this.getString("DB_NAME");
+
+    this.databaseUser = this.getString("DB_USER");
+
+    this.databasePassword = this.getString("DB_PASSWORD");
+  }
+
+  private getString(name: string): string {
+    const value = process.env[name];
+
+    if (!value) {
+      throw new Error(`Umgebungsvariable ${name} fehlt`);
+    }
+
+    return value;
+  }
+
+  private getNumber(name: string): number {
+    const value = this.getString(name);
+
+    const numberValue = Number(value);
+
+    if (!Number.isInteger(numberValue)) {
+      throw new Error(`Umgebungsvariable ${name} muss eine Zahl sein`);
+    }
+
+    return numberValue;
+  }
+}
+
+export const config = new Config();
