@@ -1,53 +1,46 @@
 import { User } from "../models/User";
-import { IUserRepository }
-    from "../repositories/IUserRepository";
+import { IUserRepository } from "../repositories/IUserRepository";
+import { NotFoundError } from "../errors/NotFoundError";
 
 export class UserService {
+  constructor(private readonly userRepository: IUserRepository) {}
 
-    constructor(
-        private readonly userRepository: IUserRepository
-    ) {}
+  public async getUsers(): Promise<User[]> {
+    return this.userRepository.findAll();
+  }
 
-    public async getUsers(): Promise<User[]> {
+  public async getUserById(id: number): Promise<User> {
+    const user = await this.userRepository.findById(id);
 
-        return this.userRepository.findAll();
+    if (!user) {
+      throw new NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
     }
 
-    public async getUserById(
-        id: number
-    ): Promise<User | undefined> {
+    return user;
+  }
 
-        return this.userRepository.findById(id);
+  public async createUser(name: string, email: string): Promise<User> {
+    return this.userRepository.create(name, email);
+  }
+
+  public async updateUser(
+    id: number,
+    name: string,
+    email: string
+  ): Promise<User> {
+    const user = await this.userRepository.update(id, name, email);
+
+    if (!user) {
+      throw new NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
     }
 
-    public async createUser(
-        name: string,
-        email: string
-    ): Promise<User> {
+    return user;
+  }
+  public async deleteUser(id: number): Promise<void> {
+    const deleted = await this.userRepository.delete(id);
 
-        return this.userRepository.create(
-            name,
-            email
-        );
+    if (!deleted) {
+      throw new NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
     }
-
-    public async updateUser(
-        id: number,
-        name: string,
-        email: string
-    ): Promise<User | undefined> {
-
-        return this.userRepository.update(
-            id,
-            name,
-            email
-        );
-    }
-
-    public async deleteUser(
-        id: number
-    ): Promise<boolean> {
-
-        return this.userRepository.delete(id);
-    }
+  }
 }

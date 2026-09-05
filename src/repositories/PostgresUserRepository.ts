@@ -22,7 +22,7 @@ export class PostgresUserRepository implements IUserRepository {
     return result.rows;
   }
 
-  public async findById(id: number): Promise<User | undefined> {
+  public async findById(id: number): Promise<User | null> {
     const result = await this.database.pool.query(
       `
                 SELECT id, name, email
@@ -63,17 +63,21 @@ export class PostgresUserRepository implements IUserRepository {
     id: number,
     name: string,
     email: string
-  ): Promise<User | undefined> {
+  ): Promise<User | null> {
     const result = await this.database.pool.query(
-      `sett
-                UPDATE users
-                SET name = $1,
-                    email = $2
-                WHERE id = $3
-                RETURNING id, name, email
-                `,
+      `
+        UPDATE users
+        SET name = $1,
+            email = $2
+        WHERE id = $3
+        RETURNING id, name, email
+        `,
       [name, email, id]
     );
+
+    if (result.rows.length === 0) {
+      return null;
+    }
 
     return result.rows[0];
   }
@@ -81,9 +85,9 @@ export class PostgresUserRepository implements IUserRepository {
   public async delete(id: number): Promise<boolean> {
     const result = await this.database.pool.query(
       `
-                DELETE FROM users
-                WHERE id = $1
-                `,
+        DELETE FROM users
+        WHERE id = $1
+        `,
       [id]
     );
 

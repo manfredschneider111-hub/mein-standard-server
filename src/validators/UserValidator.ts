@@ -1,42 +1,64 @@
-import { User } from "../models/User";
+import { BadRequestError } from "../errors/BadRequestError";
+
+export interface ValidatedUserData {
+  name: string;
+  email: string;
+}
 
 export class UserValidator {
-
-    public validateCreate(
-        name: unknown,
-        email: unknown
-    ): string[] {
-
-        const errors: string[] = [];
-
-        if (typeof name !== "string") {
-            errors.push("Name muss ein Text sein");
-        } else if (name.trim().length === 0) {
-            errors.push("Name darf nicht leer sein");
-        }
-
-        if (typeof email !== "string") {
-            errors.push("E-Mail muss ein Text sein");
-        } else if (!this.isValidEmail(email)) {
-            errors.push("E-Mail-Adresse ist ungültig");
-        }
-
-        return errors;
+  public validate(name: unknown, email: unknown): ValidatedUserData {
+    if (typeof name !== "string") {
+      throw new BadRequestError("Name muss ein Text sein", "INVALID_NAME");
     }
 
-    public validateUpdate(
-        name: unknown,
-        email: unknown
-    ): string[] {
-
-        return this.validateCreate(name, email);
+    if (typeof email !== "string") {
+      throw new BadRequestError(
+        "E-Mail-Adresse muss ein Text sein",
+        "INVALID_EMAIL"
+      );
     }
 
-    private isValidEmail(email: string): boolean {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
 
-        const emailRegex =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        return emailRegex.test(email);
+    if (cleanName.length === 0) {
+      throw new BadRequestError("Name ist erforderlich", "INVALID_NAME");
     }
+
+    if (cleanName.length > 100) {
+      throw new BadRequestError(
+        "Name darf maximal 100 Zeichen lang sein",
+        "INVALID_NAME"
+      );
+    }
+
+    if (cleanEmail.length === 0) {
+      throw new BadRequestError(
+        "E-Mail-Adresse ist erforderlich",
+        "INVALID_EMAIL"
+      );
+    }
+
+    if (cleanEmail.length > 255) {
+      throw new BadRequestError(
+        "E-Mail-Adresse darf maximal 255 Zeichen lang sein",
+        "INVALID_EMAIL"
+      );
+    }
+
+    if (!this.isValidEmail(cleanEmail)) {
+      throw new BadRequestError("E-Mail-Adresse ist ungültig", "INVALID_EMAIL");
+    }
+
+    return {
+      name: cleanName,
+      email: cleanEmail,
+    };
+  }
+
+  private isValidEmail(email: string): boolean {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    return emailRegex.test(email);
+  }
 }
