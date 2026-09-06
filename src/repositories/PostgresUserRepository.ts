@@ -3,6 +3,9 @@ import { User } from "../models/User";
 import { IUserRepository } from "./IUserRepository";
 import { ConflictError } from "../errors/ConflictError";
 
+type UserWithPassword = User & {
+  password: string;
+};
 export class PostgresUserRepository implements IUserRepository {
   constructor(private readonly database: Database) {}
 
@@ -34,16 +37,36 @@ export class PostgresUserRepository implements IUserRepository {
 
     return result.rows[0];
   }
+  public async findByEmail(email: string): Promise<UserWithPassword | null> {
+    const result = await this.database.pool.query(
+      `
+    SELECT id, name, email, password
+    FROM users
+    WHERE email = $1
+    `,
+      [email]
+    );
 
-  public async create(name: string, email: string): Promise<User> {
+    if (result.rows.length === 0) {
+      return null;
+    }
+
+    return result.rows[0];
+  }
+
+  public async create(
+    name: string,
+    email: string,
+    passwordHash: string
+  ): Promise<User> {
     try {
       const result = await this.database.pool.query(
         `
-        INSERT INTO users (name, email)
-        VALUES ($1, $2)
-        RETURNING id, name, email
-        `,
-        [name, email]
+      INSERT INTO users (name, email, password)
+      VALUES ($1, $2, $3)
+      RETURNING id, name, email
+      `,
+        [name, email, passwordHash]
       );
 
       return result.rows[0];

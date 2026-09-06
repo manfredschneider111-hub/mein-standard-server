@@ -5,7 +5,9 @@ export interface IUserRepository {
 
   findById(id: number): Promise<User | null>;
 
-  create(name: string, email: string): Promise<User>;
+  findByEmail(email: string): Promise<(User & { password: string }) | null>;
+
+  create(name: string, email: string, passwordHash: string): Promise<User>;
 
   update(id: number, name: string, email: string): Promise<User | null>;
 

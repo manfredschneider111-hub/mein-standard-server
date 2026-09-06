@@ -3,10 +3,15 @@ import { BadRequestError } from "../errors/BadRequestError";
 export interface ValidatedUserData {
   name: string;
   email: string;
+  password: string;
 }
 
 export class UserValidator {
-  public validate(name: unknown, email: unknown): ValidatedUserData {
+  public validate(
+    name: unknown,
+    email: unknown,
+    password: unknown
+  ): ValidatedUserData {
     if (typeof name !== "string") {
       throw new BadRequestError("Name muss ein Text sein", "INVALID_NAME");
     }
@@ -15,6 +20,13 @@ export class UserValidator {
       throw new BadRequestError(
         "E-Mail-Adresse muss ein Text sein",
         "INVALID_EMAIL"
+      );
+    }
+
+    if (typeof password !== "string") {
+      throw new BadRequestError(
+        "Passwort muss ein Text sein",
+        "INVALID_PASSWORD"
       );
     }
 
@@ -50,9 +62,31 @@ export class UserValidator {
       throw new BadRequestError("E-Mail-Adresse ist ungültig", "INVALID_EMAIL");
     }
 
+    if (password.length === 0) {
+      throw new BadRequestError(
+        "Passwort ist erforderlich",
+        "INVALID_PASSWORD"
+      );
+    }
+
+    if (password.length < 8) {
+      throw new BadRequestError(
+        "Passwort muss mindestens 8 Zeichen lang sein",
+        "INVALID_PASSWORD"
+      );
+    }
+
+    if (password.length > 100) {
+      throw new BadRequestError(
+        "Passwort darf maximal 100 Zeichen lang sein",
+        "INVALID_PASSWORD"
+      );
+    }
+
     return {
       name: cleanName,
       email: cleanEmail,
+      password,
     };
   }
 

@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import { User } from "../models/User";
 import { IUserRepository } from "../repositories/IUserRepository";
 import { NotFoundError } from "../errors/NotFoundError";
@@ -19,8 +20,13 @@ export class UserService {
     return user;
   }
 
-  public async createUser(name: string, email: string): Promise<User> {
-    return this.userRepository.create(name, email);
+  public async createUser(
+    name: string,
+    email: string,
+    password: string
+  ): Promise<User> {
+    const passwordHash = await bcrypt.hash(password, 12);
+    return this.userRepository.create(name, email, passwordHash);
   }
 
   public async updateUser(

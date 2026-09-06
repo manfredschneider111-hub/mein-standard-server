@@ -1,9 +1,8 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import { UserValidator } from "../validators/UserValidator";
 
 import { UserService } from "../services/UserService";
 
-import { BadRequestError } from "../errors/BadRequestError";
 import { IdValidator } from "../validators/IdValidator";
 
 export class UserController {
@@ -20,20 +19,20 @@ export class UserController {
   // GET /users/:id
   public async getUserById(req: Request, res: Response): Promise<void> {
     const id = this.idValidator.validate(req.params.id);
-
     const user = await this.userService.getUserById(id);
-
     res.json(user);
   }
 
   // POST /users
   public async createUser(req: Request, res: Response): Promise<void> {
-    const { name, email } = this.userValidator.validate(
+    const { name, email, password } = this.userValidator.validate(
       req.body.name,
-      req.body.email
+      req.body.email,
+      req.body.password
     );
 
-    const user = await this.userService.createUser(name, email);
+    //const password = req.body.password;
+    const user = await this.userService.createUser(name, email, password);
 
     res.status(201).json(user);
   }
@@ -41,9 +40,10 @@ export class UserController {
   public async updateUser(req: Request, res: Response): Promise<void> {
     const id = this.idValidator.validate(req.params.id);
 
-    const { name, email } = this.userValidator.validate(
+    const { name, email, password } = this.userValidator.validate(
       req.body.name,
-      req.body.email
+      req.body.email,
+      req.body.password
     );
 
     const user = await this.userService.updateUser(id, name, email);
