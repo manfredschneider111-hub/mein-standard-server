@@ -1,7 +1,6 @@
 import bcrypt from "bcrypt";
 
 import { IUserRepository } from "../repositories/IUserRepository";
-import { BadRequestError } from "../errors/BadRequestError";
 import { UnauthorizedError } from "../errors/UnauthorizedError";
 
 export class AuthService {

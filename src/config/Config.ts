@@ -6,19 +6,16 @@ class Config {
   public readonly databaseName: string;
   public readonly databaseUser: string;
   public readonly databasePassword: string;
+  public readonly jwt_secret: string;
 
   constructor() {
     this.databaseHost = this.getString("DB_HOST");
-
     this.databasePort = this.getNumber("DB_PORT");
-
     this.databaseName = this.getString("DB_NAME");
-
     this.databaseUser = this.getString("DB_USER");
-
     this.databasePassword = this.getString("DB_PASSWORD");
+    this.jwt_secret = this.getString("JWT_SECRET");
   }
-
   private getString(name: string): string {
     const value = process.env[name];
 
