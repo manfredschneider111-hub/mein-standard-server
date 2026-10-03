@@ -15,6 +15,8 @@ import { UserValidator } from "../validators/UserValidator";
 import { AuthValidator } from "../validators/AuthValidator";
 import { IdValidator } from "../validators/IdValidator";
 
+import { AuthMiddleware } from "../middleware/AuthMiddleware";
+
 export class Container {
   public readonly database: Database;
 
@@ -26,6 +28,8 @@ export class Container {
 
   public readonly userService: UserService;
   public readonly authService: AuthService;
+
+  public readonly authMiddleware: AuthMiddleware;
 
   public readonly userController: UserController;
   public readonly authController: AuthController;
@@ -46,6 +50,7 @@ export class Container {
 
     this.idValidator = new IdValidator();
 
+    this.authMiddleware = new AuthMiddleware();
     // Services
     this.userService = new UserService(this.userRepository);
 
@@ -64,7 +69,7 @@ export class Container {
     );
 
     // Routes
-    this.userRoutes = new UserRoutes(this.userController);
+    this.userRoutes = new UserRoutes(this.userController, this.authMiddleware);
 
     this.authRoutes = new AuthRoutes(this.authController);
   }

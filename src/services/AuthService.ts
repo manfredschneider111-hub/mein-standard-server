@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-
+import jwt from "jsonwebtoken";
 import { IUserRepository } from "../repositories/IUserRepository";
 import { UnauthorizedError } from "../errors/UnauthorizedError";
 
@@ -24,11 +24,17 @@ export class AuthService {
         "INVALID_CREDENTIALS"
       );
     }
-
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET!,
+      { expiresIn: "1h" }
+    );
+    console.log(token);
     return {
       id: user.id,
       name: user.name,
       email: user.email,
+      token,
     };
   }
 }
