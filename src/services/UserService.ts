@@ -42,6 +42,15 @@ export class UserService {
 
     return user;
   }
+  public async changePassword(id: number, password: string): Promise<void> {
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const updated = await this.userRepository.updatePassword(id, passwordHash);
+
+    if (!updated) {
+      throw new NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
+    }
+  }
   public async deleteUser(id: number): Promise<void> {
     const deleted = await this.userRepository.delete(id);
 

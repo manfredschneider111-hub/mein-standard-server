@@ -115,7 +115,21 @@ export class PostgresUserRepository implements IUserRepository {
       throw error;
     }
   }
+  public async updatePassword(
+    id: number,
+    passwordHash: string
+  ): Promise<boolean> {
+    const result = await this.database.pool.query(
+      `
+      UPDATE users
+      SET password = $1
+      WHERE id = $2
+    `,
+      [passwordHash, id]
+    );
 
+    return result.rowCount === 1;
+  }
   public async delete(id: number): Promise<boolean> {
     const result = await this.database.pool.query(
       `

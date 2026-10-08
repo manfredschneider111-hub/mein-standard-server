@@ -40,17 +40,25 @@ export class UserController {
   public async updateUser(req: Request, res: Response): Promise<void> {
     const id = this.idValidator.validate(req.params.id);
 
-    const { name, email, password } = this.userValidator.validate(
+    const { name, email } = this.userValidator.validateUpdate(
       req.body.name,
-      req.body.email,
-      req.body.password
+      req.body.email
     );
 
     const user = await this.userService.updateUser(id, name, email);
 
     res.json(user);
   }
+  // PATCH /users/:id/password
+  public async changePassword(req: Request, res: Response): Promise<void> {
+    const id = this.idValidator.validate(req.params.id);
 
+    const password = this.userValidator.validatePassword(req.body.password);
+
+    await this.userService.changePassword(id, password);
+
+    res.status(204).send();
+  }
   // DELETE /users/:id
   public async deleteUser(req: Request, res: Response): Promise<void> {
     const id = this.idValidator.validate(req.params.id);

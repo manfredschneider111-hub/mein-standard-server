@@ -19,11 +19,13 @@ export class UserRoutes {
 
   private initializeRoutes(): void {
     console.log("UserRoutes: Routen werden initialisiert");
-
+    // Alle User-Routen benötigen einen gültigen JWT
+    this.router.use((req, res, next) =>
+      this.authMiddleware.authenticate(req, res, next)
+    );
     // GET /users
     this.router.get(
       "/",
-      (req, res, next) => this.authMiddleware.authenticate(req, res, next),
       asyncHandler(this.userController.getUsers.bind(this.userController))
     );
 
@@ -44,7 +46,11 @@ export class UserRoutes {
       "/:id",
       asyncHandler(this.userController.updateUser.bind(this.userController))
     );
-
+    // PATCH /users/:id/password
+    this.router.patch(
+      "/:id/password",
+      asyncHandler(this.userController.changePassword.bind(this.userController))
+    );
     // DELETE /users/:id
     this.router.delete(
       "/:id",

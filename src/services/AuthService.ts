@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { IUserRepository } from "../repositories/IUserRepository";
 import { UnauthorizedError } from "../errors/UnauthorizedError";
+import { config } from "../config/Config";
 
 export class AuthService {
   constructor(private readonly userRepository: IUserRepository) {}
@@ -26,10 +27,9 @@ export class AuthService {
     }
     const token = jwt.sign(
       { id: user.id, email: user.email },
-      process.env.JWT_SECRET!,
+      config.jwt_secret,
       { expiresIn: "1h" }
     );
-    console.log(token);
     return {
       id: user.id,
       name: user.name,

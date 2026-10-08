@@ -11,5 +11,7 @@ export interface IUserRepository {
 
   update(id: number, name: string, email: string): Promise<User | null>;
 
+  updatePassword(id: number, passwordHash: string): Promise<boolean>;
+
   delete(id: number): Promise<boolean>;
 }
