@@ -51,6 +51,15 @@ export class UserRoutes {
       "/:id/password",
       asyncHandler(this.userController.changePassword.bind(this.userController))
     );
+
+    // PATCH /users/:id/status
+    this.router.patch(
+      "/:id/status",
+      asyncHandler(
+        this.userController.updateUserStatus.bind(this.userController)
+      )
+    );
+
     // DELETE /users/:id
     this.router.delete(
       "/:id",

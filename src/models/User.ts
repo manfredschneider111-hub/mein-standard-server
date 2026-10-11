@@ -1,5 +1,9 @@
 export interface User {
-    id: number;
-    name: string;
-    email: string;
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  created_at: string;
+  status: "aktiv" | "inaktiv";
+  active_at: string | null;
 }

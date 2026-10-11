@@ -25,6 +25,14 @@ export class AuthService {
         "INVALID_CREDENTIALS"
       );
     }
+
+    if (user.status !== "aktiv") {
+      throw new UnauthorizedError(
+        "Dein Benutzerkonto ist inaktiv",
+        "USER_INACTIVE"
+      );
+    }
+
     const token = jwt.sign(
       { id: user.id, email: user.email },
       config.jwt_secret,
@@ -35,6 +43,23 @@ export class AuthService {
       name: user.name,
       email: user.email,
       token,
+    };
+  }
+
+  public async getCurrentUser(id: number) {
+    const user = await this.userRepository.findById(id);
+
+    if (!user || user.status !== "aktiv") {
+      throw new UnauthorizedError(
+        "Benutzer ist nicht angemeldet oder inaktiv",
+        "USER_INACTIVE"
+      );
+    }
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
     };
   }
 }

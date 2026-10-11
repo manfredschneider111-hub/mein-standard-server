@@ -71,6 +71,6 @@ export class Container {
     // Routes
     this.userRoutes = new UserRoutes(this.userController, this.authMiddleware);
 
-    this.authRoutes = new AuthRoutes(this.authController);
+    this.authRoutes = new AuthRoutes(this.authController, this.authMiddleware);
   }
 }
