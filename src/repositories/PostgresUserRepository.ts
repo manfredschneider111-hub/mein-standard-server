@@ -49,7 +49,7 @@ export class PostgresUserRepository implements IUserRepository {
     const result = await this.database.pool.query(
       `
       SELECT id, 
-        first_name as firstName,
+        first_name,
         last_name, 
         email, 
         password,

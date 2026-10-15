@@ -40,7 +40,8 @@ export class AuthService {
     );
     return {
       id: user.id,
-      name: user.name,
+      firstName: user.first_name,
+      lastName: user.last_name,
       email: user.email,
       token,
     };
@@ -58,7 +59,8 @@ export class AuthService {
 
     return {
       id: user.id,
-      name: user.name,
+      firstName: user.first_name,
+      lastName: user.last_name,
       email: user.email,
     };
   }
