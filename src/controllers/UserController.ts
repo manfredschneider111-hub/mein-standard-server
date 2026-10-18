@@ -77,18 +77,14 @@ export class UserController {
   // PATCH /users/:id/status
   public async updateUserStatus(req: Request, res: Response): Promise<void> {
     const id = this.idValidator.validate(req.params.id);
-
     const status = req.body.status;
-
     if (status !== "aktiv" && status !== "inaktiv") {
       res.status(400).json({
         message: "Status muss 'aktiv' oder 'inaktiv' sein",
       });
       return;
     }
-
     const user = await this.userService.updateUserStatus(id, status);
-
     res.json(user);
   }
 

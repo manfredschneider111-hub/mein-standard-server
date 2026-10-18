@@ -21,7 +21,7 @@ export class PostgresUserRepository implements IUserRepository {
       created_at,
       status,
       active_at
-    FROM users
+    FROM users ORDER BY last_name, first_name
       `
     );
 
@@ -73,8 +73,8 @@ export class PostgresUserRepository implements IUserRepository {
       const result = await this.database.pool.query(
         `
         INSERT INTO users (first_name, last_name, email, password)
-        VALUES ($1,  f$2, $3, $4)
-        RETURNING id,irst_name, last_name, email,
+        VALUES ($1,  $2, $3, $4)
+        RETURNING id,first_name, last_name, email,
                   created_at, status, active_at
         `,
         [firstName, lastName, email, passwordHash]
