@@ -9,7 +9,6 @@ export class AuthService {
 
   public async login(email: string, password: string) {
     const user = await this.userRepository.findByEmail(email);
-
     if (!user) {
       throw new UnauthorizedError(
         "E-Mail-Adresse oder Passwort ist falsch",
@@ -34,14 +33,19 @@ export class AuthService {
     }
 
     const token = jwt.sign(
-      { id: user.id, email: user.email },
+      {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+      },
       config.jwt_secret,
       { expiresIn: "1h" }
     );
     return {
       id: user.id,
-      firstName: user.first_name,
-      lastName: user.last_name,
+      firstName: user.firstName,
+      lastName: user.lastName,
       email: user.email,
       token,
     };
@@ -59,8 +63,8 @@ export class AuthService {
 
     return {
       id: user.id,
-      firstName: user.first_name,
-      lastName: user.last_name,
+      firstName: user.firstName,
+      lastName: user.lastName,
       email: user.email,
     };
   }

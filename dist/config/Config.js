@@ -9,6 +9,7 @@ class Config {
         this.databaseName = this.getString("DB_NAME");
         this.databaseUser = this.getString("DB_USER");
         this.databasePassword = this.getString("DB_PASSWORD");
+        this.jwt_secret = this.getString("JWT_SECRET");
     }
     getString(name) {
         const value = process.env[name];

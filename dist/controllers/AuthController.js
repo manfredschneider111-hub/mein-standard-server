@@ -12,5 +12,18 @@ class AuthController {
         const user = await this.authService.login(email, password);
         res.json(user);
     }
+    // GET /login/me
+    async getCurrentUser(req, res) {
+        const userId = req.userId;
+        if (userId === undefined) {
+            res.status(401).json({
+                message: "Benutzer nicht authentifiziert",
+                code: "INVALID_TOKEN",
+            });
+            return;
+        }
+        const user = await this.authService.getCurrentUser(userId);
+        res.json(user);
+    }
 }
 exports.AuthController = AuthController;

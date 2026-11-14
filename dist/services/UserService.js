@@ -20,20 +20,34 @@ class UserService {
         }
         return user;
     }
-    async createUser(name, email, password) {
+    async createUser(firstName, lastName, email, password) {
         const passwordHash = await bcrypt_1.default.hash(password, 12);
-        return this.userRepository.create(name, email, passwordHash);
+        return this.userRepository.create(firstName, lastName, email, passwordHash);
     }
-    async updateUser(id, name, email) {
-        const user = await this.userRepository.update(id, name, email);
+    async updateUser(id, firstName, lastName, email) {
+        const user = await this.userRepository.update(id, firstName, lastName, email);
         if (!user) {
             throw new NotFoundError_1.NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
         }
         return user;
     }
+    async updateUserStatus(id, status) {
+        const user = await this.userRepository.updateStatus(id, status);
+        if (!user) {
+            throw new NotFoundError_1.NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
+        }
+        return user;
+    }
+    async changePassword(id, password) {
+        const passwordHash = await bcrypt_1.default.hash(password, 12);
+        const updated = await this.userRepository.updatePassword(id, passwordHash);
+        if (!updated) {
+            throw new NotFoundError_1.NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
+        }
+    }
     async deleteUser(id) {
-        const deleted = await this.userRepository.delete(id);
-        if (!deleted) {
+        const updated = await this.userRepository.delete(id);
+        if (!updated) {
             throw new NotFoundError_1.NotFoundError("Benutzer nicht gefunden", "USER_NOT_FOUND");
         }
     }

@@ -4,9 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev:test": "NODE_ENV=test tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "docs": "typedoc",
+    "test:db:reset": "tsx tests/database/reset.ts",
+    "test:db:seed": "tsx tests/database/seed.ts",
+    "test:db:prepare": "npm run test:db:reset && npm run test:db:seed"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +32,7 @@
     "@types/node": "^26.2.0",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.12",
-    "typescript": "^7.0.2"
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3"
   }
 }

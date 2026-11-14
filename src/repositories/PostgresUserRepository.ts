@@ -3,20 +3,44 @@ import type { User } from "../models/User";
 import type { IUserRepository } from "./IUserRepository";
 import { ConflictError } from "../errors/ConflictError";
 
+/**
+ * Erweitert das Benutzermodell um das Passwort.
+ *
+ * Wird ausschließlich für die Authentifizierung benötigt.
+ */
 type UserWithPassword = User & {
   password: string;
 };
-
+/**
+ * PostgreSQL-Implementierung des Benutzer-Repositories.
+ *
+ * Stellt sämtliche Datenbankoperationen für Benutzer bereit.
+ * Die Klasse implementiert das Interface IUserRepository
+ * und kapselt den Zugriff auf die PostgreSQL-Datenbank.
+ *
+ * @see IUserRepository
+ */
 export class PostgresUserRepository implements IUserRepository {
+  /**
+   * Erstellt eine neue Repository-Instanz.
+   *
+   * @param database Datenbankverbindung.
+   */
   constructor(private readonly database: Database) {}
-
+  /**
+   * Liefert alle Benutzer in alphabetischer Reihenfolge.
+   *
+   * Die Sortierung erfolgt nach Nachname und Vorname.
+   *
+   * @returns Eine Liste aller Benutzer.
+   */
   public async findAll(): Promise<User[]> {
     const result = await this.database.pool.query(
       `
      SELECT
       id,
-      first_name AS "firstName",
-      last_name AS "lastName",
+      first_name as "firstName",
+      last_name as "lastName",
       email,
       created_at,
       status,
@@ -27,13 +51,18 @@ export class PostgresUserRepository implements IUserRepository {
 
     return result.rows;
   }
-
+  /**
+   * Sucht einen Benutzer anhand seiner ID.
+   *
+   * @param id Eindeutige Benutzer-ID.
+   * @returns Den gefundenen Benutzer oder null.
+   */
   public async findById(id: number): Promise<User | null> {
     const result = await this.database.pool.query(
       `
       SELECT id, 
-        first_name as fistName,
-        last_name as lastNem,
+        first_name as "firstName",
+        last_name as "lastName",
         email,
         created_at, status, active_at
       FROM users
@@ -44,13 +73,21 @@ export class PostgresUserRepository implements IUserRepository {
 
     return result.rows[0] ?? null;
   }
-
+  /**
+   * Sucht einen Benutzer anhand seiner E-Mail-Adresse.
+   *
+   * Diese Methode liefert zusätzlich den Passwort-Hash.
+   * Der Passwort-Hash wird für die Authentifizierung benötigt.
+   *
+   * @param email E-Mail-Adresse des Benutzers.
+   * @returns Benutzer einschließlich Passwort-Hash oder null.
+   */
   public async findByEmail(email: string): Promise<UserWithPassword | null> {
     const result = await this.database.pool.query(
       `
       SELECT id, 
-        first_name,
-        last_name, 
+        first_name as "firstName",
+        last_name as "lastName", 
         email, 
         password,
         created_at, status, active_at
@@ -59,10 +96,20 @@ export class PostgresUserRepository implements IUserRepository {
       `,
       [email]
     );
-
     return result.rows[0] ?? null;
   }
-
+  /**
+   * Legt einen neuen Benutzer in der Datenbank an.
+   *
+   * Das Passwort wird als Hash gespeichert.
+   *
+   * @param firstName Vorname des Benutzers.
+   * @param lastName Nachname des Benutzers.
+   * @param email E-Mail-Adresse des Benutzers.
+   * @param passwordHash Gehashter Passwortwert.
+   * @returns Den neu angelegten Benutzer.
+   * @throws ConflictError Wenn die E-Mail-Adresse bereits existiert.
+   */
   public async create(
     firstName: string,
     lastName: string,
@@ -74,7 +121,7 @@ export class PostgresUserRepository implements IUserRepository {
         `
         INSERT INTO users (first_name, last_name, email, password)
         VALUES ($1,  $2, $3, $4)
-        RETURNING id,first_name, last_name, email,
+        RETURNING id,first_name as "firstName", last_name as "lastName", email,
                   created_at, status, active_at
         `,
         [firstName, lastName, email, passwordHash]
@@ -92,7 +139,16 @@ export class PostgresUserRepository implements IUserRepository {
       throw error;
     }
   }
-
+  /**
+   * Aktualisiert die persönlichen Daten eines Benutzers.
+   *
+   * @param id Benutzer-ID.
+   * @param firstName Neuer Vorname.
+   * @param lastName Neuer Nachname.
+   * @param email Neue E-Mail-Adresse.
+   * @returns Den aktualisierten Benutzer oder null.
+   * @throws ConflictError Wenn die E-Mail-Adresse bereits vergeben ist.
+   */
   public async update(
     id: number,
     firstName: string,
@@ -107,7 +163,7 @@ export class PostgresUserRepository implements IUserRepository {
             last_name = $2,
             email = $3
         WHERE id = $4
-        RETURNING id, first_name, last_name, email,
+        RETURNING id, first_name as "firstName", last_name as "lastName", email,
                   created_at, status, active_at
         `,
         [firstName, lastName, email, id]
@@ -125,7 +181,16 @@ export class PostgresUserRepository implements IUserRepository {
       throw error;
     }
   }
-
+  /**
+   * Ändert den Aktivitätsstatus eines Benutzers.
+   *
+   * Bei Aktivierung wird zusätzlich der Zeitpunkt der Aktivierung
+   * in active_at gespeichert.
+   *
+   * @param id Benutzer-ID.
+   * @param status Neuer Benutzerstatus.
+   * @returns Den aktualisierten Benutzer oder null.
+   */
   public async updateStatus(
     id: number,
     status: "aktiv" | "inaktiv"
@@ -148,7 +213,15 @@ export class PostgresUserRepository implements IUserRepository {
 
     return result.rows[0] ?? null;
   }
-
+  /**
+   * Ändert das Passwort eines Benutzers.
+   *
+   * Das übergebene Passwort muss bereits gehasht sein.
+   *
+   * @param id Benutzer-ID.
+   * @param passwordHash Neuer Passwort-Hash.
+   * @returns true bei erfolgreicher Änderung, sonst false.
+   */
   public async updatePassword(
     id: number,
     passwordHash: string
@@ -164,7 +237,15 @@ export class PostgresUserRepository implements IUserRepository {
 
     return result.rowCount === 1;
   }
-
+  /**
+   * Deaktiviert einen Benutzer.
+   *
+   * Es erfolgt keine physische Löschung des Datensatzes.
+   * Stattdessen wird der Benutzerstatus auf "inaktiv" gesetzt.
+   *
+   * @param id Benutzer-ID.
+   * @returns true bei erfolgreicher Deaktivierung, sonst false.
+   */
   public async delete(id: number): Promise<boolean> {
     // Benutzer werden nicht physisch gelöscht.
     // Stattdessen wird das Konto deaktiviert.

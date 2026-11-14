@@ -12,6 +12,7 @@ const AuthRoutes_1 = require("../routes/AuthRoutes");
 const UserValidator_1 = require("../validators/UserValidator");
 const AuthValidator_1 = require("../validators/AuthValidator");
 const IdValidator_1 = require("../validators/IdValidator");
+const AuthMiddleware_1 = require("../middleware/AuthMiddleware");
 class Container {
     constructor() {
         this.database = new Database_1.Database();
@@ -21,6 +22,7 @@ class Container {
         this.userValidator = new UserValidator_1.UserValidator();
         this.authValidator = new AuthValidator_1.AuthValidator();
         this.idValidator = new IdValidator_1.IdValidator();
+        this.authMiddleware = new AuthMiddleware_1.AuthMiddleware();
         // Services
         this.userService = new UserService_1.UserService(this.userRepository);
         this.authService = new AuthService_1.AuthService(this.userRepository);
@@ -28,8 +30,8 @@ class Container {
         this.userController = new UserController_1.UserController(this.userService, this.userValidator, this.idValidator);
         this.authController = new AuthController_1.AuthController(this.authService, this.authValidator);
         // Routes
-        this.userRoutes = new UserRoutes_1.UserRoutes(this.userController);
-        this.authRoutes = new AuthRoutes_1.AuthRoutes(this.authController);
+        this.userRoutes = new UserRoutes_1.UserRoutes(this.userController, this.authMiddleware);
+        this.authRoutes = new AuthRoutes_1.AuthRoutes(this.authController, this.authMiddleware);
     }
 }
 exports.Container = Container;
